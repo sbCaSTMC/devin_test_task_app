@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
+import { AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,8 @@ export default function EntriesPage() {
     tags: "",
     value: "",
   });
+  const [titleError, setTitleError] = useState<string | null>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   const loadData = useCallback(() => {
     setEntries(getEntries());
@@ -106,9 +109,17 @@ export default function EntriesPage() {
     }
   }, [entries, searchQuery, tagFilter, periodFilter, sortOption]);
 
+  const handleDialogOpenChange = (open: boolean) => {
+    setIsDialogOpen(open);
+    if (!open) {
+      setTitleError(null);
+    }
+  };
+
   const openAddDialog = () => {
     setEditingEntry(null);
     setFormData({ title: "", note: "", tags: "", value: "" });
+    setTitleError(null);
     setIsDialogOpen(true);
   };
 
@@ -120,14 +131,18 @@ export default function EntriesPage() {
       tags: entry.tags.join(", "),
       value: entry.value.toString(),
     });
+    setTitleError(null);
     setIsDialogOpen(true);
   };
 
   const handleSave = () => {
     if (!formData.title.trim()) {
-      toast.error("タイトルを入力してください");
+      setTitleError("タイトルを入力してください");
+      titleInputRef.current?.focus();
       return;
     }
+
+    setTitleError(null);
 
     const tags = formData.tags
       .split(",")
@@ -328,68 +343,103 @@ export default function EntriesPage() {
         </div>
       )}
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
               {editingEntry ? "記録を編集" : "新規記録"}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div>
-              <Label htmlFor="title">タイトル *</Label>
-              <Input
-                id="title"
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                placeholder="例: 朝のランニング"
-              />
+          <form
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSave();
+            }}
+          >
+            <div className="space-y-4 py-4">
+              <div>
+                <Label htmlFor="title" className="gap-1">
+                  タイトル
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </Label>
+                <Input
+                  ref={titleInputRef}
+                  id="title"
+                  required
+                  aria-invalid={Boolean(titleError)}
+                  aria-describedby={titleError ? "title-error" : undefined}
+                  value={formData.title}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setFormData({ ...formData, title: value });
+                    if (titleError && value.trim()) {
+                      setTitleError(null);
+                    }
+                  }}
+                  placeholder="例: 朝のランニング"
+                />
+                {titleError && (
+                  <p
+                    id="title-error"
+                    role="alert"
+                    className="mt-1.5 flex items-center gap-1.5 text-sm text-destructive"
+                  >
+                    <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{titleError}</span>
+                  </p>
+                )}
+              </div>
+              <div>
+                <Label htmlFor="note">メモ</Label>
+                <Input
+                  id="note"
+                  value={formData.note}
+                  onChange={(e) =>
+                    setFormData({ ...formData, note: e.target.value })
+                  }
+                  placeholder="例: 今日も頑張った！"
+                />
+              </div>
+              <div>
+                <Label htmlFor="tags">タグ（カンマ区切り）</Label>
+                <Input
+                  id="tags"
+                  value={formData.tags}
+                  onChange={(e) =>
+                    setFormData({ ...formData, tags: e.target.value })
+                  }
+                  placeholder="例: 運動, 健康"
+                />
+              </div>
+              <div>
+                <Label htmlFor="value">値</Label>
+                <Input
+                  id="value"
+                  type="number"
+                  value={formData.value}
+                  onChange={(e) =>
+                    setFormData({ ...formData, value: e.target.value })
+                  }
+                  placeholder="例: 30"
+                />
+              </div>
             </div>
-            <div>
-              <Label htmlFor="note">メモ</Label>
-              <Input
-                id="note"
-                value={formData.note}
-                onChange={(e) =>
-                  setFormData({ ...formData, note: e.target.value })
-                }
-                placeholder="例: 今日も頑張った！"
-              />
-            </div>
-            <div>
-              <Label htmlFor="tags">タグ（カンマ区切り）</Label>
-              <Input
-                id="tags"
-                value={formData.tags}
-                onChange={(e) =>
-                  setFormData({ ...formData, tags: e.target.value })
-                }
-                placeholder="例: 運動, 健康"
-              />
-            </div>
-            <div>
-              <Label htmlFor="value">値</Label>
-              <Input
-                id="value"
-                type="number"
-                value={formData.value}
-                onChange={(e) =>
-                  setFormData({ ...formData, value: e.target.value })
-                }
-                placeholder="例: 30"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-              キャンセル
-            </Button>
-            <Button onClick={handleSave}>
-              {editingEntry ? "更新" : "追加"}
-            </Button>
-          </DialogFooter>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleDialogOpenChange(false)}
+              >
+                キャンセル
+              </Button>
+              <Button type="submit">
+                {editingEntry ? "更新" : "追加"}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>
