@@ -227,22 +227,28 @@ export default function DashboardPage() {
               {recentEntries.map((entry, index) => (
                 <div
                   key={entry.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-muted/50 transition-all hover:bg-muted animate-in slide-in-from-left duration-300"
+                  className="flex flex-col gap-2 p-3 rounded-lg bg-muted/50 transition-all hover:bg-muted animate-in slide-in-from-left duration-300 sm:flex-row sm:items-center"
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
-                  <div className="flex-1">
-                    <div className="font-medium">{entry.title}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium wrap-anywhere">{entry.title}</div>
                     <div className="text-sm text-muted-foreground">
                       {new Date(entry.date).toLocaleDateString("ja-JP")}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {entry.tags.map((tag) => (
-                      <Badge key={tag} variant="secondary">
-                        {tag}
-                      </Badge>
-                    ))}
-                    <span className="font-semibold">{entry.value}</span>
+                  <div className="flex min-w-0 items-start gap-2 sm:items-center">
+                    <div className="flex min-w-0 flex-wrap gap-2 empty:hidden">
+                      {entry.tags.map((tag) => (
+                        <Badge
+                          key={tag}
+                          variant="secondary"
+                          className="max-w-full whitespace-normal wrap-anywhere"
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                    <span className="ml-auto shrink-0 font-semibold">{entry.value}</span>
                   </div>
                 </div>
               ))}
