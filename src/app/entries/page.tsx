@@ -202,9 +202,9 @@ export default function EntriesPage() {
               />
             </div>
             <div>
-              <Label>タグ</Label>
+              <Label htmlFor="filter-tag">タグ</Label>
               <Select value={tagFilter} onValueChange={setTagFilter}>
-                <SelectTrigger>
+                <SelectTrigger id="filter-tag">
                   <SelectValue placeholder="タグを選択" />
                 </SelectTrigger>
                 <SelectContent>
@@ -218,9 +218,9 @@ export default function EntriesPage() {
               </Select>
             </div>
             <div>
-              <Label>期間</Label>
+              <Label htmlFor="filter-period">期間</Label>
               <Select value={periodFilter} onValueChange={setPeriodFilter}>
-                <SelectTrigger>
+                <SelectTrigger id="filter-period">
                   <SelectValue placeholder="期間を選択" />
                 </SelectTrigger>
                 <SelectContent>
@@ -232,9 +232,9 @@ export default function EntriesPage() {
               </Select>
             </div>
             <div>
-              <Label>並び替え</Label>
+              <Label htmlFor="filter-sort">並び替え</Label>
               <Select value={sortOption} onValueChange={setSortOption}>
-                <SelectTrigger>
+                <SelectTrigger id="filter-sort">
                   <SelectValue placeholder="並び替えを選択" />
                 </SelectTrigger>
                 <SelectContent>
