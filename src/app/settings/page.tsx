@@ -19,6 +19,7 @@ import {
   resetData,
   exportData,
   importData,
+  setTheme,
 } from "@/lib/storage";
 import { toast } from "sonner";
 
@@ -85,13 +86,8 @@ export default function SettingsPage() {
   const toggleDarkMode = () => {
     const newMode = !isDarkMode;
     setIsDarkMode(newMode);
-    if (newMode) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
+    document.documentElement.classList.toggle("dark", newMode);
+    setTheme(newMode ? "dark" : "light");
     toast.success(`${newMode ? "ダーク" : "ライト"}モードに切り替えました`);
   };
 
