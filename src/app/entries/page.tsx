@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import {
+  useEffect,
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+  type MouseEvent,
+} from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +46,8 @@ export default function EntriesPage() {
   const [sortOption, setSortOption] = useState<string>("date-desc");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const addDialogTriggerRef = useRef<HTMLButtonElement>(null);
   const [formData, setFormData] = useState({
     title: "",
     note: "",
@@ -106,7 +115,8 @@ export default function EntriesPage() {
     }
   }, [entries, searchQuery, tagFilter, periodFilter, sortOption]);
 
-  const openAddDialog = () => {
+  const openAddDialog = (event: MouseEvent<HTMLButtonElement>) => {
+    addDialogTriggerRef.current = event.currentTarget;
     setEditingEntry(null);
     setFormData({ title: "", note: "", tags: "", value: "" });
     setIsDialogOpen(true);
@@ -179,6 +189,7 @@ export default function EntriesPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">記録一覧</h1>
         <Button
+          ref={addButtonRef}
           onClick={openAddDialog}
           className="transition-transform hover:scale-105"
         >
@@ -329,7 +340,15 @@ export default function EntriesPage() {
       )}
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
+        <DialogContent
+          onCloseAutoFocus={(event) => {
+            const trigger = addDialogTriggerRef.current;
+            if (editingEntry || !trigger) return;
+
+            event.preventDefault();
+            (trigger.isConnected ? trigger : addButtonRef.current)?.focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>
               {editingEntry ? "記録を編集" : "新規記録"}
