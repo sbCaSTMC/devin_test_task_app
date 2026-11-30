@@ -1,6 +1,19 @@
 import { Entry } from "./types";
 
 const STORAGE_KEY = "personal_dashboard_v1";
+const THEME_STORAGE_KEY = "theme";
+
+export const themeInitScript = `
+  try {
+    if (localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}) === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+  } catch {}
+`;
+
+export function setTheme(theme: "dark" | "light"): void {
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+}
 
 export function getEntries(): Entry[] {
   if (typeof window === "undefined") return [];
