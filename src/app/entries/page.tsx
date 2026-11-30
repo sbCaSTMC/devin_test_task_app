@@ -7,6 +7,17 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -160,7 +171,7 @@ export default function EntriesPage() {
     setIsDialogOpen(false);
   };
 
-  const handleDelete = (id: string) => {
+  const confirmDelete = (id: string) => {
     deleteEntry(id);
     setEntries(getEntries());
     toast.success("記録を削除しました");
@@ -313,14 +324,31 @@ export default function EntriesPage() {
                   >
                     編集
                   </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => handleDelete(entry.id)}
-                    className="flex-1"
-                  >
-                    削除
-                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" size="sm" className="flex-1">
+                        削除
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>記録を削除しますか？</AlertDialogTitle>
+                        <AlertDialogDescription className="wrap-anywhere">
+                          「{entry.title}」を削除します。この操作は取り消せません。
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel asChild>
+                          <Button variant="outline">キャンセル</Button>
+                        </AlertDialogCancel>
+                        <AlertDialogAction asChild>
+                          <Button variant="destructive" onClick={() => confirmDelete(entry.id)}>
+                            削除
+                          </Button>
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </CardContent>
             </Card>
