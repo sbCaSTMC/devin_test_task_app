@@ -195,16 +195,20 @@ export default function DashboardPage() {
           <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" fontSize={12} />
-                <YAxis fontSize={12} />
+                <CartesianGrid
+                  stroke="var(--muted-foreground)"
+                  strokeOpacity={0.35}
+                  strokeDasharray="3 3"
+                />
+                <XAxis dataKey="date" fontSize={12} stroke="var(--muted-foreground)" />
+                <YAxis fontSize={12} stroke="var(--muted-foreground)" />
                 <Tooltip />
                 <Line
                   type="monotone"
                   dataKey="count"
-                  stroke="hsl(var(--primary))"
+                  stroke="var(--primary)"
                   strokeWidth={2}
-                  dot={{ fill: "hsl(var(--primary))" }}
+                  dot={{ fill: "var(--primary)" }}
                   name="記録数"
                 />
               </LineChart>
