@@ -62,8 +62,14 @@ export function importData(jsonString: string): boolean {
 }
 
 export function resetData(): void {
-  if (typeof window === "undefined") return;
-  localStorage.removeItem(STORAGE_KEY);
+  saveEntries([]);
+}
+
+export function initializeEntries(): Entry[] {
+  if (typeof window !== "undefined" && localStorage.getItem(STORAGE_KEY) === null) {
+    loadDummyData();
+  }
+  return getEntries();
 }
 
 export function loadDummyData(): void {

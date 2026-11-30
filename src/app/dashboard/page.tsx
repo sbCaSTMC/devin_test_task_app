@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getEntries, loadDummyData } from "@/lib/storage";
+import { initializeEntries } from "@/lib/storage";
 import { Entry } from "@/lib/types";
 import {
   LineChart,
@@ -16,15 +16,6 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-
-function initializeEntries(): Entry[] {
-  const data = getEntries();
-  if (data.length === 0) {
-    loadDummyData();
-    return getEntries();
-  }
-  return data;
-}
 
 export default function DashboardPage() {
   const [entries, setEntries] = useState<Entry[]>([]);
