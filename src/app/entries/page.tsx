@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -291,38 +291,40 @@ export default function EntriesPage() {
                   })}
                 </div>
               </CardHeader>
-              <CardContent>
-                {entry.note && (
-                  <p className="text-sm text-muted-foreground mb-3">
-                    {entry.note}
-                  </p>
-                )}
-                <div className="flex flex-wrap gap-1 mb-4">
-                  {entry.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openEditDialog(entry)}
-                    className="flex-1"
-                  >
-                    編集
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => handleDelete(entry.id)}
-                    className="flex-1"
-                  >
-                    削除
-                  </Button>
-                </div>
-              </CardContent>
+              {(entry.note || entry.tags.length > 0) && (
+                <CardContent className="space-y-3">
+                  {entry.note && (
+                    <p className="text-sm text-muted-foreground">{entry.note}</p>
+                  )}
+                  {entry.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {entry.tags.map((tag) => (
+                        <Badge key={tag} variant="secondary">
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              )}
+              <CardFooter className="mt-auto gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openEditDialog(entry)}
+                  className="flex-1"
+                >
+                  編集
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => handleDelete(entry.id)}
+                  className="flex-1"
+                >
+                  削除
+                </Button>
+              </CardFooter>
             </Card>
           ))}
         </div>
