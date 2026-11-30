@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -26,6 +24,7 @@ export default function SettingsPage() {
   const [entryCount, setEntryCount] = useState(0);
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const importFileRef = useRef<HTMLInputElement>(null);
 
   const initializeState = useCallback(() => {
     setEntryCount(getEntries().length);
@@ -133,20 +132,20 @@ export default function SettingsPage() {
             <Button onClick={handleExport} variant="outline">
               エクスポート (JSON)
             </Button>
-            <div>
-              <Label htmlFor="import-file" className="cursor-pointer">
-                <Button variant="outline" asChild>
-                  <span>インポート (JSON)</span>
-                </Button>
-              </Label>
-              <Input
-                id="import-file"
-                type="file"
-                accept=".json"
-                onChange={handleImport}
-                className="hidden"
-              />
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => importFileRef.current?.click()}
+            >
+              インポート (JSON)
+            </Button>
+            <input
+              ref={importFileRef}
+              type="file"
+              accept=".json"
+              onChange={handleImport}
+              hidden
+            />
           </div>
           <p className="text-sm text-muted-foreground">
             localStorageキー名: <code className="bg-muted px-1 rounded">personal_dashboard_v1</code>
